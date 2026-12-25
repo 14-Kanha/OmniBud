@@ -1,0 +1,26 @@
+# OmniBud Repository Ignore Rules
+
+# Windows / .NET
+windows/**/bin/
+windows/**/obj/
+windows/publish/
+windows/installer/
+*.user
+*.suo
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/**/build/
+android/app/release/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# IDE / OS
+.vs/
+.idea/
+*.log
+.DS_Store
+Thumbs.db

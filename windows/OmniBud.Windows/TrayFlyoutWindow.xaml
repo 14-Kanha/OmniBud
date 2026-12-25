@@ -1,0 +1,310 @@
+<Window x:Class="OmniBud.Windows.TrayFlyoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OmniBud"
+        Icon="pack://application:,,,/omnibud.ico"
+        Width="360"
+        Height="480"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        FontFamily="{DynamicResource UiFont}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="OmniBudTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Pure OLED Black Borderless Rounded Hardware Shell -->
+    <Border Background="{StaticResource BgBlackBrush}"
+            BorderBrush="{StaticResource OmniSlateIdleBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="14">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /> <!-- Top Bar -->
+                <RowDefinition Height="Auto" /> <!-- Alerts / PIN / Error -->
+                <RowDefinition Height="*" />    <!-- Main Cards OR Settings View -->
+                <RowDefinition Height="Auto" /> <!-- Footer Quick-Switch & Settings Toggle -->
+            </Grid.RowDefinitions>
+
+            <!-- TOP BAR: 5-Pill Animated Visualizer + Title + Telemetry Pill -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Animated 5-pill circular logo (clipped inside circle, two-tone segments) -->
+                <Canvas x:Name="LogoCanvas" Width="34" Height="34" Margin="0,0,10,0"
+                        VerticalAlignment="Center" ClipToBounds="True">
+                    <Canvas.Clip>
+                        <EllipseGeometry Center="17,17" RadiusX="15.6" RadiusY="15.6" />
+                    </Canvas.Clip>
+                    <!-- Populated & animated in code-behind with exact two-tone segments -->
+                </Canvas>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="OmniBud"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource OmniWhiteBrush}" />
+                    <TextBlock x:Name="SubStatusText"
+                               Text="TWS STANDBY"
+                               Style="{StaticResource TelemetryText}"
+                               FontSize="9.5" />
+                </StackPanel>
+
+                <Border x:Name="StatusPill"
+                        Grid.Column="2"
+                        Background="{StaticResource SurfaceElevatedBrush}"
+                        BorderBrush="{StaticResource OmniSlateBrush}"
+                        BorderThickness="1"
+                        CornerRadius="999"
+                        Padding="9,4"
+                        VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusPillText"
+                               Text="STANDBY • SPEAKERS"
+                               Style="{StaticResource TelemetryText}"
+                               FontSize="9.5"
+                               Foreground="{StaticResource OmniMutedBrush}" />
+                </Border>
+            </Grid>
+
+            <!-- INLINE BANNERS: PIN Pairing / Silence Warning / Error -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,8">
+                <Border x:Name="ErrorBanner"
+                        Visibility="Collapsed"
+                        Background="{StaticResource SurfaceElevatedBrush}"
+                        BorderBrush="{StaticResource OmniMintBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="8,6"
+                        Margin="0,0,0,6">
+                    <TextBlock x:Name="ErrorText"
+                               FontSize="11"
+                               Foreground="{StaticResource OmniMintBrush}"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <Border x:Name="PinBanner"
+                        Visibility="Collapsed"
+                        Background="{StaticResource SurfaceDarkBrush}"
+                        BorderBrush="{StaticResource OmniEmeraldBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,8"
+                        Margin="0,0,0,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="PAIRING PIN" Style="{StaticResource TelemetryText}" Foreground="{StaticResource OmniMintBrush}" />
+                            <TextBlock Text="Enter code on Android" FontSize="11" Foreground="{StaticResource OmniMutedBrush}" />
+                        </StackPanel>
+                        <TextBlock x:Name="PinValueText"
+                                   Grid.Column="1"
+                                   Text="----"
+                                   FontFamily="{StaticResource MonoFont}"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource OmniWhiteBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Border x:Name="SilenceBanner"
+                        Visibility="Collapsed"
+                        Background="{StaticResource SurfaceElevatedBrush}"
+                        BorderBrush="{StaticResource OmniMintBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,8"
+                        Margin="0,0,0,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Muted loopback silent. Switch to VB-Cable."
+                                   FontSize="11"
+                                   Foreground="{StaticResource OmniMintBrush}"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="SwitchCableBannerBtn"
+                                Grid.Column="1"
+                                Content="USE CABLE"
+                                Padding="8,0"
+                                Margin="8,0,0,0"
+                                Height="24"
+                                Style="{StaticResource TactileMediaButton}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- MAIN CONTENT: Media Deck + PC Gain / Controls -->
+            <StackPanel x:Name="MainViewPanel" Grid.Row="2">
+                <!-- MIDDLE CARD: Phone Media Controller -->
+                <Border x:Name="MediaCard" Style="{StaticResource HardwareCard}" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Width="56" Height="56"
+                                    CornerRadius="10"
+                                    Background="{StaticResource SurfaceElevatedBrush}"
+                                    BorderBrush="{StaticResource OmniSlateIdleBrush}"
+                                    BorderThickness="1"
+                                    ClipToBounds="True">
+                                <Image x:Name="AlbumArtImage" Stretch="UniformToFill" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="PHONE MEDIA DECK" Style="{StaticResource TelemetryText}" FontSize="9.5" Margin="0,0,0,3" />
+                                <TextBlock x:Name="TrackTitleText"
+                                           Text="No phone media"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource OmniWhiteBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="TrackArtistText"
+                                           Text="Play audio on Android"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource OmniMutedBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Grid>
+
+                        <UniformGrid Columns="3" Margin="0,0,0,10">
+                            <Button x:Name="PrevBtn" Content="PREV" Margin="0,0,4,0" Style="{StaticResource TactileMediaButton}" />
+                            <Button x:Name="PlayPauseBtn" Content="PLAY" Margin="2,0,2,0" Style="{StaticResource TactileMediaButton}" />
+                            <Button x:Name="NextBtn" Content="NEXT" Margin="4,0,0,0" Style="{StaticResource TactileMediaButton}" />
+                        </UniformGrid>
+
+                        <Grid>
+                            <TextBlock Text="PHONE VOLUME" Style="{StaticResource TelemetryText}" FontSize="9.5" />
+                            <TextBlock x:Name="PhoneVolLabel" Text="50%" Style="{StaticResource TelemetryText}" FontSize="9.5"
+                                       HorizontalAlignment="Right" Foreground="{StaticResource OmniMintBrush}" />
+                        </Grid>
+                        <Slider x:Name="PhoneVolSlider" Minimum="0" Maximum="100" Value="50" Style="{StaticResource OmniSlider}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- BOTTOM CARD: PC Stream Gain + Quick Switches -->
+                <Border x:Name="MixerCard" Style="{StaticResource HardwareCard}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock Text="PC STREAM GAIN  •  160 KBPS OPUS" Style="{StaticResource TelemetryText}" FontSize="9.5" />
+                            <TextBlock x:Name="PcVolLabel" Text="100%" Style="{StaticResource TelemetryText}" FontSize="9.5"
+                                       HorizontalAlignment="Right" Foreground="{StaticResource OmniMintBrush}" />
+                        </Grid>
+                        <Slider x:Name="PcVolSlider" Minimum="0" Maximum="100" Value="100"
+                                Style="{StaticResource OmniSlider}" Margin="0,0,0,10" />
+
+                        <CheckBox x:Name="AutoDuckingCheck"
+                                  Content="Smart Auto-Ducking (70%)"
+                                  Style="{StaticResource OmniSwitch}"
+                                  IsChecked="True"
+                                  Margin="0,0,0,8" />
+
+                        <CheckBox x:Name="HotkeysCheck"
+                                  Content="Global Hotkeys (Ctrl+Alt+Space)"
+                                  Style="{StaticResource OmniSwitch}"
+                                  IsChecked="True" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- COLLAPSIBLE ROUTING SETTINGS VIEW -->
+            <Border x:Name="SettingsViewPanel"
+                    Grid.Row="2"
+                    Visibility="Collapsed"
+                    Style="{StaticResource HardwareCard}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="WINDOWS ROUTING SETTINGS" Style="{StaticResource TelemetryText}"
+                                   Foreground="{StaticResource OmniMintBrush}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="Switching Mode" FontSize="11.5" Foreground="{StaticResource OmniMutedBrush}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="ModeCombo"
+                                  Height="28"
+                                  Margin="0,0,0,10"
+                                  Background="{StaticResource OmniWhiteBrush}"
+                                  Foreground="{StaticResource BgBlackBrush}"
+                                  BorderBrush="{StaticResource OmniSlateBrush}">
+                            <ComboBoxItem Content="Endpoint Mute Mode (No driver)" />
+                            <ComboBoxItem Content="Virtual Cable Mode (VB-Cable)" />
+                        </ComboBox>
+
+                        <CheckBox x:Name="PerAppCheck"
+                                  Content="Per-app routing (VB-Cable only)"
+                                  Style="{StaticResource OmniSwitch}"
+                                  Margin="0,0,0,6" />
+
+                        <Border x:Name="PerAppBox"
+                                Visibility="Collapsed"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                BorderBrush="{StaticResource OmniSlateIdleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="8"
+                                Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="SELECTED APPS → TWS" Style="{StaticResource TelemetryText}" FontSize="9.5" VerticalAlignment="Center" />
+                                    <Button x:Name="RefreshAppsBtn" Content="REFRESH" Width="64" Height="20"
+                                            HorizontalAlignment="Right" FontSize="9" Style="{StaticResource TactileMediaButton}" />
+                                </Grid>
+                                <StackPanel x:Name="AppListStack" />
+                            </StackPanel>
+                        </Border>
+
+                        <CheckBox x:Name="ForwardMediaKeysCheck"
+                                  Content="Forward hardware media keys (idle PC)"
+                                  Style="{StaticResource OmniSwitch}"
+                                  IsChecked="True"
+                                  Margin="0,0,0,8" />
+
+                        <CheckBox x:Name="StartWithWindowsCheck"
+                                  Content="Start OmniBud with Windows"
+                                  Style="{StaticResource OmniSwitch}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- FOOTER: Quick-Switch Action + Settings Toggle -->
+            <Grid Grid.Row="3" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="QuickSwitchBtn"
+                        Content="NO TWS CONNECTED"
+                        Height="34"
+                        IsEnabled="False"
+                        Style="{StaticResource TactileMediaButton}" />
+
+                <Button x:Name="SettingsToggleBtn"
+                        Grid.Column="1"
+                        Content="SETTINGS"
+                        Width="78"
+                        Height="34"
+                        Margin="8,0,0,0"
+                        Style="{StaticResource TactileMediaButton}" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

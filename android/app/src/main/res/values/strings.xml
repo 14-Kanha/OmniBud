@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">OmniBud</string>
+    <string name="media_listener_label">OmniBud Media Control Bridge</string>
+</resources>

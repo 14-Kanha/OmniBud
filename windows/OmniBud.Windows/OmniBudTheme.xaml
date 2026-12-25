@@ -1,0 +1,196 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Strict OmniBud Industrial-Minimalist Palette (Braun / Teenage Engineering) -->
+    <Color x:Key="BgBlackColor">#000000</Color>
+    <Color x:Key="SurfaceDarkColor">#0D1113</Color>
+    <Color x:Key="SurfaceElevatedColor">#161D20</Color>
+    <Color x:Key="OmniEmeraldColor">#04724D</Color>
+    <Color x:Key="OmniMintColor">#B8DBD9</Color>
+    <Color x:Key="OmniSlateColor">#586F7C</Color>
+    <Color x:Key="OmniSlateIdleColor">#80586F7C</Color>
+    <Color x:Key="OmniWhiteColor">#F4F4F9</Color>
+    <Color x:Key="OmniMutedColor">#9EB0B8</Color>
+
+    <SolidColorBrush x:Key="BgBlackBrush" Color="{StaticResource BgBlackColor}" />
+    <SolidColorBrush x:Key="SurfaceDarkBrush" Color="{StaticResource SurfaceDarkColor}" />
+    <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="{StaticResource SurfaceElevatedColor}" />
+    <SolidColorBrush x:Key="OmniEmeraldBrush" Color="{StaticResource OmniEmeraldColor}" />
+    <SolidColorBrush x:Key="OmniMintBrush" Color="{StaticResource OmniMintColor}" />
+    <SolidColorBrush x:Key="OmniSlateBrush" Color="{StaticResource OmniSlateColor}" />
+    <SolidColorBrush x:Key="OmniSlateIdleBrush" Color="{StaticResource OmniSlateIdleColor}" />
+    <SolidColorBrush x:Key="OmniWhiteBrush" Color="{StaticResource OmniWhiteColor}" />
+    <SolidColorBrush x:Key="OmniMutedBrush" Color="{StaticResource OmniMutedColor}" />
+
+    <!-- Typography -->
+    <FontFamily x:Key="UiFont">Segoe UI Variable, Segoe UI</FontFamily>
+    <FontFamily x:Key="MonoFont">JetBrains Mono, Consolas</FontFamily>
+
+    <!-- Reusable 5-pill circular logo clip & vector path geometry (100x100 viewbox) -->
+    <EllipseGeometry x:Key="OmniLogoClipGeometry" Center="50,50" RadiusX="44" RadiusY="44" />
+    <Geometry x:Key="OmniFivePillSilhouette">
+        M12,26 A4.5,4.5 0 0,1 21,26 V74 A4.5,4.5 0 0,1 12,74 Z
+        M28,15 A5,5 0 0,1 38,15 V85 A5,5 0 0,1 28,85 Z
+        M45,8 A5,5 0 0,1 55,8 V92 A5,5 0 0,1 45,92 Z
+        M62,15 A5,5 0 0,1 72,15 V85 A5,5 0 0,1 62,85 Z
+        M79,26 A4.5,4.5 0 0,1 88,26 V74 A4.5,4.5 0 0,1 79,74 Z
+    </Geometry>
+
+    <!-- Modular Hardware Card -->
+    <Style x:Key="HardwareCard" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SurfaceDarkBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource OmniSlateIdleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+
+    <!-- Telemetry Monospace Text -->
+    <Style x:Key="TelemetryText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{StaticResource OmniMutedBrush}" />
+    </Style>
+
+    <!-- Tactile Hardware Media Button (#161D20 surface, #F4F4F9 icon/text) -->
+    <Style x:Key="TactileMediaButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource SurfaceElevatedBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource OmniWhiteBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource OmniSlateIdleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource OmniMintBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource OmniSlateBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Flat Tactile Slider: 4px track (#161D20 bg, #04724D active fill), 10x20 pill thumb (#B8DBD9, 2px #000 border) -->
+    <Style x:Key="OmniSliderThumb" TargetType="Thumb">
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="{StaticResource OmniMintBrush}"
+                            BorderBrush="{StaticResource BgBlackBrush}"
+                            BorderThickness="2"
+                            CornerRadius="5" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="OmniSlider" TargetType="Slider">
+        <Setter Property="Height" Value="22" />
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid VerticalAlignment="Center">
+                        <Border Height="4"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                CornerRadius="2"
+                                VerticalAlignment="Center" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="4"
+                                                    Background="{StaticResource OmniEmeraldBrush}"
+                                                    CornerRadius="2"
+                                                    VerticalAlignment="Center" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="Transparent" Height="16" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource OmniSliderThumb}" />
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tactile Hardware Toggle Switch (CheckBox template) -->
+    <Style x:Key="OmniSwitch" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource OmniWhiteBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Border x:Name="Track"
+                                Grid.Column="1"
+                                Width="34" Height="18"
+                                CornerRadius="9"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                BorderBrush="{StaticResource OmniSlateBrush}"
+                                BorderThickness="1">
+                            <Ellipse x:Name="Knob"
+                                     Width="12" Height="12"
+                                     Fill="{StaticResource OmniMutedBrush}"
+                                     HorizontalAlignment="Left"
+                                     Margin="2,0,2,0" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource OmniEmeraldBrush}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource OmniEmeraldBrush}" />
+                            <Setter TargetName="Knob" Property="Fill" Value="{StaticResource OmniMintBrush}" />
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

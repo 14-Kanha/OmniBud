@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group>
+        <clip-path android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z" />
+        <!-- Bar 1: Emerald top, Mint bottom -->
+        <path android:fillColor="#B8DBD9" android:pathData="M31.5,38 a3.5,3.5 0 0,1 7,0 v32 a3.5,3.5 0 0,1 -7,0 z" />
+        <path android:fillColor="#04724D" android:pathData="M31.5,34 a3.5,3.5 0 0,1 7,0 v24 a3.5,3.5 0 0,1 -7,0 z" />
+        <!-- Bar 2: Mint top, Slate bottom -->
+        <path android:fillColor="#586F7C" android:pathData="M41,30 a3.5,3.5 0 0,1 7,0 v48 a3.5,3.5 0 0,1 -7,0 z" />
+        <path android:fillColor="#B8DBD9" android:pathData="M41,28 a3.5,3.5 0 0,1 7,0 v20 a3.5,3.5 0 0,1 -7,0 z" />
+        <!-- Bar 3: Emerald top, Mint bottom -->
+        <path android:fillColor="#B8DBD9" android:pathData="M50.5,26 a3.5,3.5 0 0,1 7,0 v56 a3.5,3.5 0 0,1 -7,0 z" />
+        <path android:fillColor="#04724D" android:pathData="M50.5,24 a3.5,3.5 0 0,1 7,0 v33 a3.5,3.5 0 0,1 -7,0 z" />
+        <!-- Bar 4: Slate top, White bottom -->
+        <path android:fillColor="#F4F4F9" android:pathData="M60,30 a3.5,3.5 0 0,1 7,0 v48 a3.5,3.5 0 0,1 -7,0 z" />
+        <path android:fillColor="#586F7C" android:pathData="M60,28 a3.5,3.5 0 0,1 7,0 v28 a3.5,3.5 0 0,1 -7,0 z" />
+        <!-- Bar 5: Mint top, Emerald bottom -->
+        <path android:fillColor="#04724D" android:pathData="M69.5,38 a3.5,3.5 0 0,1 7,0 v32 a3.5,3.5 0 0,1 -7,0 z" />
+        <path android:fillColor="#B8DBD9" android:pathData="M69.5,34 a3.5,3.5 0 0,1 7,0 v14 a3.5,3.5 0 0,1 -7,0 z" />
+    </group>
+</vector>

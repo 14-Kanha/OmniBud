@@ -1,0 +1,2 @@
+-keep class com.omnibud.app.protocol.** { *; }
+-keep class com.omnibud.app.data.** { *; }
