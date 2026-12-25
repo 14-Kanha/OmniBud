@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.DatagramPacket
 import java.net.DatagramSocket
+import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
@@ -52,7 +53,13 @@ class DiscoveryClient(context: Context) {
                     nsdManager.resolveService(serviceInfo, object : NsdManager.ResolveListener {
                         override fun onResolveFailed(info: NsdServiceInfo, errorCode: Int) {}
                         override fun onServiceResolved(info: NsdServiceInfo) {
-                            val host = info.host?.hostAddress ?: return
+                            val rawAddr = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                info.hostAddresses.firstOrNull { it is Inet4Address } ?: info.hostAddresses.firstOrNull()
+                            } else {
+                                @Suppress("DEPRECATION")
+                                info.host
+                            }
+                            val host = sanitizeHost(rawAddr?.hostAddress) ?: return
                             val attrs = info.attributes
                             val pcId = attrs["pcId"]?.toString(StandardCharsets.UTF_8) ?: host
                             val pcName = attrs["pcName"]?.toString(StandardCharsets.UTF_8) ?: info.serviceName
@@ -62,7 +69,11 @@ class DiscoveryClient(context: Context) {
 
                             val pc = DiscoveredPc(pcId, pcName, host, wsPort, via = "mDNS")
                             val snapshot = synchronized(found) {
-                                found[pc.pcId] = pc
+                                val existing = found[pc.pcId]
+                                // Always prefer IPv4 over IPv6 when both resolve for the same PC.
+                                if (existing == null || (!host.contains(':') && existing.host.contains(':'))) {
+                                    found[pc.pcId] = pc
+                                }
                                 found.values.toList()
                             }
                             onUpdate(snapshot)
@@ -108,14 +119,17 @@ class DiscoveryClient(context: Context) {
                             val obj = JsonParser.parseString(text).asJsonObject
                             if (obj.get("type")?.asString != "discover_reply") continue
 
-                            val host = packet.address.hostAddress ?: continue
+                            val host = sanitizeHost(packet.address.hostAddress) ?: continue
                             val pcId = obj.get("pcId")?.asString ?: host
                             val pcName = obj.get("pcName")?.asString ?: host
                             val wsPort = obj.get("wsPort")?.asInt ?: ProtocolConstants.CONTROL_WS_PORT
 
                             val pc = DiscoveredPc(pcId, pcName, host, wsPort, via = "UDP")
                             val snapshot = synchronized(found) {
-                                found.putIfAbsent(pc.pcId, pc)
+                                val existing = found[pc.pcId]
+                                if (existing == null || (!host.contains(':') && existing.host.contains(':'))) {
+                                    found[pc.pcId] = pc
+                                }
                                 found.values.toList()
                             }
                             onUpdate(snapshot)
@@ -140,6 +154,11 @@ class DiscoveryClient(context: Context) {
             }
         }
         return list.distinct()
+    }
+
+    private fun sanitizeHost(raw: String?): String? {
+        val cleaned = raw?.substringBefore('%')?.trim()?.removeSurrounding("[", "]")
+        return cleaned?.takeIf { it.isNotEmpty() }
     }
 
     fun stopMdns() {

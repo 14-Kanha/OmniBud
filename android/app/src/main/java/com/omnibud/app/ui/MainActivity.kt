@@ -33,7 +33,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -155,6 +157,80 @@ private fun OmniBudDashboard() {
             extras()
         }
         ContextCompat.startForegroundService(context, intent)
+    }
+
+    // Modal 4-digit PIN pairing dialog so it always opens directly in front of the user.
+    if (uiState.pinRequired) {
+        AlertDialog(
+            onDismissRequest = { sendServiceAction(AudioBridgeService.ACTION_DISCONNECT) },
+            containerColor = OmniColors.SurfaceDark,
+            titleContentColor = OmniColors.OmniWhite,
+            textContentColor = OmniColors.OmniWhite,
+            shape = RoundedCornerShape(12.dp),
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("PAIRING CODE", style = MaterialTheme.typography.labelSmall, color = OmniColors.OmniMint)
+                    Text(
+                        text = uiState.connectedPcName ?: "Windows PC",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Enter the 4-digit PIN shown in the OmniBud Windows tray flyout.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = pinInput,
+                        onValueChange = { if (it.length <= 4 && it.all(Char::isDigit)) pinInput = it },
+                        label = { Text("4-DIGIT PIN", style = MaterialTheme.typography.labelSmall) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = OmniColors.OmniEmerald,
+                            unfocusedBorderColor = OmniColors.OmniSlate,
+                            focusedTextColor = OmniColors.OmniWhite,
+                            unfocusedTextColor = OmniColors.OmniWhite,
+                            cursorColor = OmniColors.OmniMint
+                        )
+                    )
+                    uiState.pairError?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = OmniColors.OmniMint)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        sendServiceAction(AudioBridgeService.ACTION_SUBMIT_PIN) {
+                            putExtra(AudioBridgeService.EXTRA_PIN, pinInput)
+                        }
+                        pinInput = ""
+                    },
+                    enabled = pinInput.length == 4,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = OmniColors.OmniEmerald,
+                        contentColor = OmniColors.OmniWhite,
+                        disabledContainerColor = OmniColors.SurfaceElevated,
+                        disabledContentColor = OmniColors.OmniSlate
+                    ),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text("VERIFY PIN", fontFamily = OmniMonoFamily, fontSize = 11.sp, letterSpacing = 0.06.em)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pinInput = ""
+                    sendServiceAction(AudioBridgeService.ACTION_DISCONNECT)
+                }) {
+                    Text("CANCEL", fontFamily = OmniMonoFamily, fontSize = 11.sp, color = OmniColors.OmniMuted)
+                }
+            }
+        )
     }
 
     LazyColumn(
@@ -295,54 +371,6 @@ private fun OmniBudDashboard() {
                         TextButton(onClick = { sendServiceAction(AudioBridgeService.ACTION_UNPAIR) }) {
                             Text("UNPAIR", fontFamily = OmniMonoFamily, fontSize = 11.sp, color = OmniColors.OmniMuted)
                         }
-                    }
-                }
-            }
-        }
-
-        // 4-Digit PIN Pairing Card
-        if (uiState.pinRequired) {
-            item {
-                HardwareCard(isActive = true) {
-                    Text(
-                        text = "Pair with ${uiState.connectedPcName ?: "Windows PC"}",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    OutlinedTextField(
-                        value = pinInput,
-                        onValueChange = { if (it.length <= 4 && it.all(Char::isDigit)) pinInput = it },
-                        label = { Text("4-DIGIT PIN FROM PC TRAY", style = MaterialTheme.typography.labelSmall) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = OmniColors.OmniEmerald,
-                            unfocusedBorderColor = OmniColors.OmniSlate,
-                            focusedTextColor = OmniColors.OmniWhite,
-                            unfocusedTextColor = OmniColors.OmniWhite,
-                            cursorColor = OmniColors.OmniMint
-                        )
-                    )
-                    uiState.pairError?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = OmniColors.OmniMint)
-                    }
-                    Button(
-                        onClick = {
-                            sendServiceAction(AudioBridgeService.ACTION_SUBMIT_PIN) {
-                                putExtra(AudioBridgeService.EXTRA_PIN, pinInput)
-                            }
-                            pinInput = ""
-                        },
-                        enabled = pinInput.length == 4,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = OmniColors.OmniEmerald,
-                            contentColor = OmniColors.OmniWhite,
-                            disabledContainerColor = OmniColors.SurfaceElevated,
-                            disabledContentColor = OmniColors.OmniSlate
-                        ),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text("VERIFY PIN", fontFamily = OmniMonoFamily, fontSize = 11.sp, letterSpacing = 0.06.em)
                     }
                 }
             }

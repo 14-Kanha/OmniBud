@@ -497,10 +497,16 @@ class AudioBridgeService : Service() {
         connectToPc(match)
     }
 
+    private fun formatUrlHost(rawHost: String): String {
+        val clean = rawHost.substringBefore('%').trim().removeSurrounding("[", "]")
+        return if (clean.contains(':')) "[$clean]" else clean
+    }
+
     private fun connectToPc(pc: DiscoveredPc) {
         disconnectWs("switching_pc")
         activePc = pc
-        val url = "ws://${pc.host}:${pc.wsPort}/ws/"
+        val formattedHost = formatUrlHost(pc.host)
+        val url = "http://$formattedHost:${pc.wsPort}/ws/"
         _uiState.update {
             it.copy(
                 connectedPcName = pc.pcName,
@@ -510,44 +516,52 @@ class AudioBridgeService : Service() {
             )
         }
 
-        val request = Request.Builder().url(url).build()
-        webSocket = httpClient.newWebSocket(request, object : WebSocketListener() {
-            override fun onOpen(ws: WebSocket, response: Response) {
-                _uiState.update { it.copy(isConnected = true, statusText = "Authenticating...") }
-                val storedToken = prefs.authToken
-                val samePc = prefs.pairedPcId == pc.pcId
-                if (!storedToken.isNullOrBlank() && samePc) {
-                    sendJson(
-                        mapOf(
-                            "type" to "auth",
-                            "deviceId" to prefs.getOrCreateDeviceId(),
-                            "deviceName" to Build.MODEL,
-                            "authToken" to storedToken
+        val request = runCatching { Request.Builder().url(url).build() }.getOrElse { err ->
+            _uiState.update { it.copy(statusText = "Invalid PC address (${pc.host}): ${err.message}") }
+            return
+        }
+
+        runCatching {
+            webSocket = httpClient.newWebSocket(request, object : WebSocketListener() {
+                override fun onOpen(ws: WebSocket, response: Response) {
+                    _uiState.update { it.copy(isConnected = true, statusText = "Authenticating...") }
+                    val storedToken = prefs.authToken
+                    val samePc = prefs.pairedPcId == pc.pcId
+                    if (!storedToken.isNullOrBlank() && samePc) {
+                        sendJson(
+                            mapOf(
+                                "type" to "auth",
+                                "deviceId" to prefs.getOrCreateDeviceId(),
+                                "deviceName" to Build.MODEL,
+                                "authToken" to storedToken
+                            )
                         )
-                    )
-                } else {
-                    sendJson(
-                        mapOf(
-                            "type" to "pair_request",
-                            "deviceId" to prefs.getOrCreateDeviceId(),
-                            "deviceName" to Build.MODEL
+                    } else {
+                        sendJson(
+                            mapOf(
+                                "type" to "pair_request",
+                                "deviceId" to prefs.getOrCreateDeviceId(),
+                                "deviceName" to Build.MODEL
+                            )
                         )
-                    )
+                    }
                 }
-            }
 
-            override fun onMessage(ws: WebSocket, text: String) {
-                handleControlMessage(text)
-            }
+                override fun onMessage(ws: WebSocket, text: String) {
+                    handleControlMessage(text)
+                }
 
-            override fun onClosed(ws: WebSocket, code: Int, reason: String) {
-                handleDisconnected("Connection closed")
-            }
+                override fun onClosed(ws: WebSocket, code: Int, reason: String) {
+                    handleDisconnected("Connection closed")
+                }
 
-            override fun onFailure(ws: WebSocket, t: Throwable, response: Response?) {
-                handleDisconnected("Disconnected: ${t.message ?: "network error"}")
-            }
-        })
+                override fun onFailure(ws: WebSocket, t: Throwable, response: Response?) {
+                    handleDisconnected("Disconnected: ${t.message ?: "network error"}")
+                }
+            })
+        }.onFailure { err ->
+            _uiState.update { it.copy(statusText = "Connection error: ${err.message}") }
+        }
     }
 
     private fun handleControlMessage(text: String) {
